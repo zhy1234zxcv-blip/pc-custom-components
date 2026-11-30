@@ -8,6 +8,7 @@
 | [`stream-privacy/`](stream-privacy/) | 串流时切到"仅内屏 + 亮度 0 + 静音本机输出"，托盘图标可一键开关 | 任务 `DSH-StreamGuard` + `DSH-PrivacyTray` |
 | [`rescue/`](rescue/) | 长按 ESC 1.5s → 提权恢复亮度/显示/音频；`set-primary.ps1` 可把外接屏设为主屏 | 任务 `DSH-EscRescue` |
 | [`audio/`](audio/) | Voicemeeter 开机自启时把它的窗口收进托盘（它自己不认"最小化启动"） | HKCU Run / 任务 |
+| [`blkshark-fan/`](blkshark-fan/) | 黑鲨 BRB02 外置散热器自定义曲线：开机即接管、读笔记本 EC、托盘显示转速 | 任务 `BlksharkFan`（提权） |
 | [`toolbox/`](toolbox/) | 一个菜单：隐私开关、紧急恢复、恢复桌面外壳、状态、安装任务 | 手动运行 |
 
 > 全部脚本都**不做减法**：不删文件、不禁用显示器、不改系统策略。最坏的情况是"某个功能没生效"，不会把机器弄坏。
@@ -31,6 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\toolbox\install-tasks.ps1
 - **Sunshine**（串流）—— 日志路径在 `stream-privacy\stream-guard.ps1` 顶部的 `$sunLog`
 - **Voicemeeter**（可选，音频路由）
 - PowerShell 模块 **AudioDeviceCmdlets**（可选，音频端点切换；没有就自动跳过）
+- Python 3.12/3.13（**黑鲨散热器控制端只用标准库**；托盘另需 `pip install pystray pillow`）
 - Python + `pystray` + `Pillow`（可选，只有跑 `privacy-tray.py` 时需要；仓库里已经带了编译好的 `dsh-privacy-tray.exe`）
 
 ## 目录结构
@@ -59,6 +61,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\toolbox\install-tasks.ps1
 │  └─ set-primary.ps1           外接屏设为主屏（保持扩展）
 ├─ audio/
 │  └─ voicemeeter-silent.ps1/.vbs
+├─ blkshark-fan/            黑鲨 BRB02 散热器自定义控制
+│  ├─ blkshark-fan.py           主控制器（标准库 HID，曲线 + 速率限制）
+│  ├─ uniwill_ec.py             只读笔记本 EC（温度/转速/占空比）
+│  ├─ blkshark-tray.py          托盘图标（pystray + Pillow）
+│  ├─ blkshark-sweep.py         共振扫描
+│  ├─ blkshark-fan-task.ps1     提权计划任务（登录 + 5 分钟保活）
+│  ├─ mode-sync.ps1             电源模式 -> quiet 上限
+│  └─ task-install.bat / disable-vendor-autostart.bat / resonance-sweep.bat
 ├─ toolbox/
 │  ├─ manager.ps1               交互菜单
 │  └─ install-tasks.ps1         注册任务（含"电池也启动"的必要设置）
@@ -75,6 +85,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\toolbox\install-tasks.ps1
   状态检测只认 Sunshine 日志里的 `CLIENT CONNECTED/DISCONNECTED` 时间戳（TCP/进程 IO/行号窗口都试过，不可靠）。
   见 [stream-privacy/README.md](stream-privacy/README.md)。
 - **救援只加不减**：任何"禁用显示器"的救援都可能让你彻底看不到画面。`rescue.ps1` 只做启用、重扫、切 `/external`、恢复亮度。
+- **黑鲨散热器**：官方 App 只在"散热器"页面打开时下发一次转速，所以控制器自己算曲线（76–96 ℃ 线性、1200 rpm 地板、4350 上限），
+  只发 `SetCoolingConfig`；笔记本 EC 只读，用于和本机风扇曲线共用同一个温度源。
 
 ## 编码约定
 
