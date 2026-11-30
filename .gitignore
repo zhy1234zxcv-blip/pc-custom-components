@@ -1,0 +1,12 @@
+# logs / runtime state
+*.log
+*.log.old
+diag/
+RECORD
+esc-override.flag
+guard-heartbeat.txt
+_backup/
+
+# build leftovers
+*.pdb
+*.obj
