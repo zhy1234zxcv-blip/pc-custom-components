@@ -45,19 +45,24 @@ $GameNames = @('DeltaForceClient-Win64-Shipping')
 
 # ---- the curve -------------------------------------------------------------
 # Bus A1, 6 cells.  type 0 = peaking band.  Frequencies/Q are editable per cell.
-# Rationale: cut the low end that masks footsteps, lift 2-5 kHz where footsteps
-# and cloth rustle live, leave the top airy but not sibilant.
-# Sources: HP's FPS EQ guidance (cut 100-200 Hz, boost 2-4 kHz) and the
-# HyperX Cloud III advice to reduce bass rather than pile on spatial effects.
+#
+# GOAL: boost ONLY the footstep band, leave everything else stock.
+# Delta Force mix (community measurements, e.g. the Bilibili/vgover "三角洲
+# 耳机 EQ" guide): footsteps / running / jumping live at 150-300 Hz, knife /
+# reload / heal at 2-4 kHz, gunshots around 8 kHz, gear rustle above 10 kHz.
+# That is why the first preset (cut 150 Hz, boost 2.5-5 kHz) made reloads and
+# guns louder but not footsteps -- it was cutting the footstep band.
+# Now: one wide +6 dB peak at 200 Hz (Q 1.2 covers ~130-320 Hz), every other
+# cell flat at the stock frequency, so the headset keeps its normal voicing.
 $BusIndex = 0            # A1
-$BusTrimDb = -2.0        # preamp headroom for the boosts
+$BusTrimDb = -2.0        # preamp headroom for the +6 dB boost
 $Preset = @(
-    @{ f =  50.0; gain = -6.0; q = 1.5; type = 0 },
-    @{ f = 150.0; gain = -4.0; q = 1.5; type = 0 },
-    @{ f = 500.0; gain = -2.0; q = 2.0; type = 0 },
-    @{ f = 2500.0; gain =  4.0; q = 2.0; type = 0 },
-    @{ f = 5000.0; gain =  3.0; q = 2.0; type = 0 },
-    @{ f = 8000.0; gain =  1.0; q = 1.5; type = 0 }
+    @{ f =   50.0; gain = 0.0; q = 3.0; type = 0 },
+    @{ f =  200.0; gain = 6.0; q = 1.2; type = 0 },
+    @{ f =  800.0; gain = 0.0; q = 3.0; type = 0 },
+    @{ f = 2000.0; gain = 0.0; q = 3.0; type = 0 },
+    @{ f = 8000.0; gain = 0.0; q = 3.0; type = 0 },
+    @{ f = 12000.0; gain = 0.0; q = 3.0; type = 0 }
 )
 
 # ---- logging ---------------------------------------------------------------
@@ -205,10 +210,17 @@ function Apply-Preset {
 
     if (-not (Test-Path $StateFile)) { Save-State }
     else { Write-DLog 'apply: saved state already exists (previous run?) -- reusing it' }
+    $st = Read-State
+    if (-not $st) { Write-DLog 'apply: state unreadable'; return $false }
 
-    $rawGain = Get-Param ("Bus[{0}].gain" -f $BusIndex)
-    if ($null -ne $rawGain) {
-        [void](Set-Param ("Bus[{0}].gain" -f $BusIndex) ($rawGain + $BusTrimDb))
+    # !!! The trim must be applied to the SAVED gain, not to the current one !!!
+    # Re-applying while the game is already running (watcher restart) would
+    # otherwise subtract the trim again on every pass.
+    $baseGain = $null
+    if ($null -ne $st.busGain) { $baseGain = [double]$st.busGain }
+    else { $baseGain = Get-Param ("Bus[{0}].gain" -f $BusIndex) }
+    if ($null -ne $baseGain) {
+        [void](Set-Param ("Bus[{0}].gain" -f $BusIndex) ($baseGain + $BusTrimDb))
     }
 
     for ($ch = 0; $ch -lt 2; $ch++) {
