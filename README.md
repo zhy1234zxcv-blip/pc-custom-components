@@ -7,7 +7,7 @@
 | [`boot-animation/`](boot-animation/) | 登录时先全屏遮黑，再用 Wallpaper Engine 完整播放 550W 开机动画，最后淡出到桌面 | 任务 `WallpaperBootIntro` |
 | [`stream-privacy/`](stream-privacy/) | 串流时切到"仅内屏 + 亮度 0 + 静音本机输出"，托盘图标可一键开关 | 任务 `DSH-StreamGuard` + `DSH-PrivacyTray` |
 | [`rescue/`](rescue/) | 长按 ESC 1.5s → 提权恢复亮度/显示/音频；`set-primary.ps1` 可把外接屏设为主屏 | 任务 `DSH-EscRescue` |
-| [`audio/`](audio/) | Voicemeeter 开机自启时把它的窗口收进托盘；`delta-eq.ps1` 在三角洲运行时自动切换 A1 EQ | HKCU Run / 任务 `DeltaForceEQ` |
+| [`audio/`](audio/) | Voicemeeter 托盘；`delta-eq.ps1`（旧总线 EQ，已停用）；ELKA + ReaEQ 只给三角洲挂 200Hz | HKCU Run（ELKA）/ 任务已禁用 |
 | [`blkshark-fan/`](blkshark-fan/) | 黑鲨 BRB02 外置散热器自定义曲线：开机即接管、读笔记本 EC、托盘显示转速 | 任务 `BlksharkFan`（提权） |
 | [`toolbox/`](toolbox/) | 一个菜单：隐私开关、紧急恢复、恢复桌面外壳、状态、安装任务 | 手动运行 |
 
@@ -61,7 +61,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\toolbox\install-tasks.ps1
 │  └─ set-primary.ps1           外接屏设为主屏（保持扩展）
 ├─ audio/
 │  ├─ voicemeeter-silent.ps1/.vbs
-│  └─ delta-eq.ps1 / _run-delta-eq.vbs   三角洲专用 A1 EQ 自动切换
+│  ├─ delta-eq.ps1 / _run-delta-eq.vbs   旧方案：A1 总线 EQ（已停用）
+│  └─ elka/                             ELKA FX Host + ReaEQ 路由（现用方案，见 docs/delta-eq.md）
 ├─ blkshark-fan/            黑鲨 BRB02 散热器自定义控制
 │  ├─ blkshark-fan.py           主控制器（标准库 HID，曲线 + 速率限制）
 │  ├─ uniwill_ec.py             只读笔记本 EC（温度/转速/占空比）

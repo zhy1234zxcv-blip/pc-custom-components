@@ -1,52 +1,69 @@
-# 三角洲 EQ（Voicemeeter A1 自动切换）
+# 三角洲 EQ（ELKA + ReaEQ 方案）
 
-> 目标：只在《三角洲行动》运行时，给耳机输出加一套"脚步声"EQ；退出游戏后恢复原来的 EQ/音量，麦克风链路完全不动。
+> 目标：**只给游戏加 200Hz 脚步提升**，网易云等其它声音完全不经过 EQ；延迟尽量低。
+> 旧方案（Voicemeeter A1 总线 EQ）已停用：它会把音乐一起染，且 `DeltaForceEQ` 任务已禁用。
 
-## 结构
+## 架构
 
 ```
-三角洲启动 → delta-eq.ps1 检测到 DeltaForceClient-Win64-Shipping.exe
-           → 保存 Bus A1 当前 EQ（on/6 段频率/增益/Q）+ A1 音量
-           → 应用预设（两声道）
-           → 游戏退出 → 原样还原并删除存档
+三角洲 → Voicemeeter Input (VAIO) → ELKA 里的 ReaEQ（200Hz +6）→ A1 → 耳机
+网易云 → Voicemeeter AUX Input → AUX 条 → A1 → 耳机（不经过 VST）
+A1 总线 EQ：关闭（Bus[0].eq.on = 0），A1 音量 0
 ```
 
-- 任务计划：`DeltaForceEQ`（登录时启动 + 每 15 分钟保活；单实例互斥）
-- 只改 `Bus[0]`（A1）的 EQ 和音量；`Hardware Input 1 → B1` 的麦克风推子不受影响
-- 日志：`audio\delta-eq.log`；存档：`audio\delta-eq.state.json`（用完即删）
+ELKA 用 Voicemeeter 的 callback API，在 **VAIO 条**上插入 VST，再把处理后的声音送回 VAIO；
+音乐走 AUX 条，不挂 VST，所以干净。两路都汇入 A1，仍然只有一条独占流到耳机，不会回退音箱。
 
-## 预设曲线（只加强脚步，其余保持原版）
+## 为什么不用 Equalizer APO
 
-| 频段 | 频率 | 增益 | Q | 作用 |
-|---|---|---|---|---|
-| 1 | 50 Hz | 0 dB | 3.0 | 原版 |
-| 2 | **200 Hz** | **+6 dB** | **1.2** | 三角洲脚步/跑动/跳跃（150–300 Hz） |
-| 3 | 800 Hz | 0 dB | 3.0 | 原版 |
-| 4 | 2000 Hz | 0 dB | 3.0 | 原版（切刀/换弹频段，不动） |
-| 5 | 8000 Hz | 0 dB | 3.0 | 原版（枪声频段，不动） |
-| 6 | 12000 Hz | 0 dB | 3.0 | 原版 |
+Cherry 记录（2026-10-09）已查证：APO 装在 VB-Audio 虚拟设备上不受支持；装在真实耳机上会被 Voicemeeter 的 WDM/KS **独占模式**绕过。今天实测也确认了独占：A1 挂着时其他程序往 HyperX 输出会被转到笔记本音箱。所以改用 ELKA。
 
-A1 总线音量在应用时先 **-2 dB** 留 headroom，退出时还原。
+## 组件与路径
 
-依据（社区实测，三角洲混音）：脚步/跑/跳集中在 **150–300 Hz**，切刀/换弹/打药在 2–4 kHz，枪声约 8 kHz，装备细碎声 10 kHz 以上。
-所以第一版"削 150、提 2.5–5k"实际上削在了脚步上、提在了换弹/枪声上；现在只保留 200 Hz 附近一个宽峰（Q 1.2 覆盖约 130–320 Hz），其余频段全部 0 dB，保持 Cloud III 原来的音色。
-参考：[电玩帮《三角洲行动》耳机 EQ 教程](https://www.vgover.com/news/178177)、B 站"飓风 2/3 EQ 优化指南"（BV1C6Yi64ENV）。
+| 组件 | 路径 |
+|---|---|
+| ELKA FX Host（便携版 0.8.3.0） | `D:\自定义组件\音频\elka\Elka.VoiceMeeterFxHost.App.exe` |
+| ELKA 配置 | `%APPDATA%\ElkaSoft\VoiceMeeterFxHost\wpf-main-window.json` |
+| ReaEQ（VST2，ReaPlugs） | `C:\Program Files\VSTPlugins\ReaPlugs\reaeq-standalone.dll` |
+| 可选 VST3（Marvel GEQ） | `C:\Program Files\Common Files\VST3\Marvel GEQ.vst3` |
+| ELKA 运行日志 | `%LOCALAPPDATA%\ElkaSoft\VoiceMeeterFxHost\runtime.log` |
 
-## 关键坑：Remote API 必须"泵"
+ELKA 已设置：**随 Windows 启动、启动到托盘、启动延迟 10 秒**（等 Voicemeeter 先起来）。
 
-`VBVMR_SetParameterFloat()` 返回 0 **不代表生效**。实测（Voicemeeter Banana 2.1.2.2）：
+## ELKA 里的路由（已写入配置）
 
-- 只 set + sleep：读回永远是旧值，引擎不变；
-- set 后持续调用 `VBVMR_IsParametersDirty()`（25 ms 一次，约 1–3 s）：值在 100–150 ms 内真正落地。
-
-`delta-eq.ps1` 的 `Set-Param` 就是"写 → 泵 → 读回校验"，不通过会重试 3 次并写日志。
-
-## 用法
-
-```powershell
-powershell -File delta-eq.ps1              # 监听模式（任务用的就是这个）
-powershell -File delta-eq.ps1 -ApplyNow    # 立刻应用预设（调试）
-powershell -File delta-eq.ps1 -RestoreNow  # 立刻还原存档（调试）
+```
+endpoint-source:1:6 (VAIO L) → node-input:0:0 (ReaEQ) → endpoint-destination:1:6
+endpoint-source:1:7 (VAIO R) → node-input:0:1 (ReaEQ) → endpoint-destination:1:7
 ```
 
-游戏进程名在脚本顶部 `$GameNames`；曲线在 `$Preset`；headroom 在 `$BusTrimDb`。
+- `1` = CallbackMode.Input；`6/7` = VAIO 的 L/R 通道；`0` = VST 节点 slot。
+- ELKA 启动日志应出现：`Restored 1 VST node(s) and 4 cable(s).`
+
+## ReaEQ 参数（已设置）
+
+| 参数 | 值 |
+|---|---|
+| 类型 | Band（peaking） |
+| 频率 | 200 Hz |
+| 增益 | +6 dB |
+| Bandwidth | 1.0 oct |
+| 输出 Gain | -2 dB（留 headroom） |
+
+调整：ELKA 主界面 → 选中 ReaEQ → `Open` 打开编辑器；改完自动保存。
+
+## 延迟现状
+
+ELKA 状态行显示 `1024 spl @48k`（约 21ms 一块），Voicemeeter A1 是 KS 512 缓冲。
+总增量大致 **20–30ms**（相对直连），比旧总线 EQ 略高，但音乐干净；打完一局如果觉得爆音/断续，
+把 Voicemeeter System Settings 的 WDM/KS 缓冲调回 512，或把 ELKA 的 VST 换成 ReaEQ（已是零延迟）。
+
+## 启动顺序
+
+1. 登录 → Voicemeeter 启动（自带）
+2. ELKA 延迟 10s 启动 → 连接 Voicemeeter → 恢复 VST 节点和 4 根线
+3. 游戏用 `Voicemeeter Input`；网易云用默认 `Voicemeeter AUX Input`
+
+## 停用旧方案
+
+`DeltaForceEQ` 任务已 `Disabled`，`audio\delta-eq.ps1` 保留作历史参考，不再运行。

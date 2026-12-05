@@ -1,4 +1,4 @@
-# install-tasks.ps1 - register the five scheduled tasks this repo needs.
+﻿# install-tasks.ps1 - register the four scheduled tasks this repo needs.
 #
 # Run it as admin (it self-elevates).  It discovers the component folders by the
 # files they contain, so no folder name or drive letter is hard-coded.
@@ -8,7 +8,6 @@
 #   DSH-StreamGuard     at logon   stream-guard.ps1
 #   DSH-PrivacyTray     at logon   dsh-privacy-tray.exe
 #   DSH-EscRescue       at logon   esc-watch.ps1
-#   DeltaForceEQ        at logon   audio\delta-eq.ps1 (Voicemeeter A1 EQ while Delta Force runs)
 #
 # All five are registered with:
 #   * DisallowStartIfOnBatteries = false  (the old boot task refused to run on battery)
@@ -40,7 +39,6 @@ function Find-Dir([string]$marker) {
 $boot = Find-Dir 'wallpaper-boot-launch.vbs'
 $priv = Find-Dir 'stream-guard.ps1'
 $resc = Find-Dir 'esc-watch.ps1'
-$eq   = Find-Dir 'delta-eq.ps1'
 
 if (-not $boot -or -not $priv -or -not $resc) {
     L 'ERROR: component folders not found'
@@ -72,21 +70,8 @@ Register-AtLogon 'DSH-StreamGuard'    (Join-Path $priv.FullName '_run-stream-gua
 Register-AtLogon 'DSH-PrivacyTray'    (Join-Path $priv.FullName '_run-privacy-tray.vbs')
 Register-AtLogon 'DSH-EscRescue'      (Join-Path $resc.FullName '_run-esc-watch.vbs')
 
-# The EQ watcher is a long-running process; add a 15-minute keep-alive trigger.
-# Its single-instance mutex makes the repeat a no-op while it is alive.
-if ($eq) {
-    $vbs = Join-Path $eq.FullName '_run-delta-eq.vbs'
-    $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('"' + $vbs + '"')
-    $keep = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) `
-                -RepetitionInterval (New-TimeSpan -Minutes 15)
-    Register-ScheduledTask -TaskName 'DeltaForceEQ' -Action $action -Trigger @($trigger, $keep) `
-        -Principal $principal -Settings $settings -Force | Out-Null
-    L ("registered DeltaForceEQ -> " + $vbs)
-    Write-Host ("  DeltaForceEQ -> " + $vbs)
-}
-
 # verify
-foreach ($n in 'WallpaperBootIntro', 'DSH-StreamGuard', 'DSH-PrivacyTray', 'DSH-EscRescue', 'DeltaForceEQ') {
+foreach ($n in 'WallpaperBootIntro', 'DSH-StreamGuard', 'DSH-PrivacyTray', 'DSH-EscRescue') {
     $t = Get-ScheduledTask -TaskName $n -ErrorAction SilentlyContinue
     if ($t) { L ($n + ' state=' + $t.State + ' battery=' + $t.Settings.DisallowStartIfOnBatteries) }
     else { L ($n + ' MISSING') }

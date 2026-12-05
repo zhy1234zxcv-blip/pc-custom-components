@@ -1,0 +1,289 @@
+{
+  "Kind": 2,
+  "SelectedMode": 1,
+  "SelectedEndpointName": "Hardware In 1",
+  "SelectedInputEndpointName": "Hardware In 1",
+  "SelectedOutputEndpointName": null,
+  "PluginSearchText": "",
+  "PluginFormatFilter": 3,
+  "PluginScanFolders": [],
+  "VbanControlEnabled": false,
+  "VbanControlPort": 6981,
+  "VbanControlStreamName": "Command1",
+  "VbanControlLocalOnly": true,
+  "InsertAsioAutoStart": false,
+  "StartToTray": true,
+  "CloseToTray": true,
+  "AdvancedModeEnabled": true,
+  "CheckStableUpdatesAutomatically": false,
+  "CheckBetaUpdatesAutomatically": false,
+  "StartupDelayEnabled": true,
+  "StartupDelaySeconds": 10,
+  "MainWindowLeft": 208,
+  "MainWindowTop": 47.2,
+  "MainWindowWidth": 1632,
+  "MainWindowHeight": 1010.4000000000001,
+  "MainWindowMaximized": true,
+  "InsertAsioEndpointKeys": [],
+  "InactiveAdvancedGraph": null,
+  "Endpoints": [
+    {
+      "Mode": 1,
+      "EndpointName": "Hardware In 1",
+      "ChannelCount": 2,
+      "Enabled": [
+        false,
+        false
+      ],
+      "DelayMilliseconds": [
+        0,
+        0
+      ],
+      "VolumePercent": [
+        100,
+        100
+      ],
+      "RouteEnabled": [
+        false,
+        false
+      ],
+      "RouteMuteNormal": [
+        false,
+        false
+      ],
+      "PostInsertSend": false,
+      "RouteDestinations": [
+        [
+          {
+            "BusIndex": 0,
+            "ChannelOffset": 0,
+            "DelayMilliseconds": 0,
+            "GainDecibels": 0
+          }
+        ],
+        [
+          {
+            "BusIndex": 0,
+            "ChannelOffset": 1,
+            "DelayMilliseconds": 0,
+            "GainDecibels": 0
+          }
+        ]
+      ],
+      "PinMode": 0
+    }
+  ],
+  "PluginNodes": [
+    {
+      "Name": "reaeq-standalone [VST]",
+      "PluginIndex": 5,
+      "PluginFormat": "VST2",
+      "PluginIdentifier": "C:\\Program Files\\VstPlugins\\ReaPlugs\\reaeq-standalone.dll",
+      "PluginStateBase64": "320.CMlaKA....fQBMDZ....AHWYkEG..P.S....A...............................................................................................................................................................................fFB....A.........D............PV.A........\u002BO..........T.H....D............rb.A........\u002BO..........T.H....D............zi.A........\u002BO..........T.A....D...........f3r.A........\u002BO..........T.A....D.............7\u002B......",
+      "PluginPresetBase64": "",
+      "PluginParameterStateBase64": "139.EwzRA8ETLU0QI4zWPEjTA0TQTUjTS8kUwnPLxn.LI.iKwPSLzLCNvXyMJDSBv3hL0nfLI.iK0nvLI.iKxfSN0.SM4fCNJPSBv3hL0nPMI.iK0nfMI.iKzbiMvPCN1DSNJbSBv3hL0n.NI.iK0nPNI.iK2LSNyTCL3TSMJDCLI.iKxTiBwDSBv3RMJ.",
+      "InstanceId": 0,
+      "Slot": 0,
+      "X": 430,
+      "Y": 120,
+      "MainInputPins": 2,
+      "SidechainInputPins": 0,
+      "InputPins": 2,
+      "OutputPins": 2,
+      "MainInputLayoutId": 1,
+      "MainInputLayoutName": "Stereo",
+      "OutputLayoutId": 1,
+      "OutputLayoutName": "Stereo",
+      "SupportedInputLayouts": [
+        {
+          "Id": 0,
+          "Name": "Mono",
+          "Channels": 1
+        },
+        {
+          "Id": 1,
+          "Name": "Stereo",
+          "Channels": 2
+        },
+        {
+          "Id": 2,
+          "Name": "Quad",
+          "Channels": 4
+        },
+        {
+          "Id": 3,
+          "Name": "5.1",
+          "Channels": 6
+        },
+        {
+          "Id": 4,
+          "Name": "7.1",
+          "Channels": 8
+        },
+        {
+          "Id": 7,
+          "Name": "7.1 SDDS",
+          "Channels": 8
+        },
+        {
+          "Id": 1008,
+          "Name": "Discrete 8",
+          "Channels": 8
+        },
+        {
+          "Id": 5,
+          "Name": "7.1.4",
+          "Channels": 12
+        },
+        {
+          "Id": 1012,
+          "Name": "Discrete 12",
+          "Channels": 12
+        }
+      ],
+      "SupportedOutputLayouts": [
+        {
+          "Id": 0,
+          "Name": "Mono",
+          "Channels": 1
+        },
+        {
+          "Id": 1,
+          "Name": "Stereo",
+          "Channels": 2
+        },
+        {
+          "Id": 2,
+          "Name": "Quad",
+          "Channels": 4
+        },
+        {
+          "Id": 3,
+          "Name": "5.1",
+          "Channels": 6
+        },
+        {
+          "Id": 4,
+          "Name": "7.1",
+          "Channels": 8
+        },
+        {
+          "Id": 7,
+          "Name": "7.1 SDDS",
+          "Channels": 8
+        },
+        {
+          "Id": 1008,
+          "Name": "Discrete 8",
+          "Channels": 8
+        },
+        {
+          "Id": 5,
+          "Name": "7.1.4",
+          "Channels": 12
+        },
+        {
+          "Id": 1012,
+          "Name": "Discrete 12",
+          "Channels": 12
+        }
+      ],
+      "Enabled": true,
+      "Bypassed": false,
+      "PinsCollapsed": false,
+      "Sandboxed": false,
+      "MissingPlugin": false,
+      "Mode": 1
+    }
+  ],
+  "PluginGroups": [],
+  "CanvasConnections": [
+    {
+      "From": "endpoint-source:1:6",
+      "To": "node-input:0:0",
+      "Kind": "endpoint-to-node",
+      "FromKind": "endpoint-source",
+      "FromMode": 1,
+      "FromGroupId": "",
+      "FromChannel": 6,
+      "FromSlot": -1,
+      "FromPin": 0,
+      "ToKind": "node-input",
+      "ToMode": 1,
+      "ToGroupId": "",
+      "ToChannel": -1,
+      "ToSlot": 0,
+      "ToPin": 0
+    },
+    {
+      "From": "node-output:0:0",
+      "To": "endpoint-destination:1:6",
+      "Kind": "node-to-endpoint",
+      "FromKind": "node-output",
+      "FromMode": 1,
+      "FromGroupId": "",
+      "FromChannel": -1,
+      "FromSlot": 0,
+      "FromPin": 0,
+      "ToKind": "endpoint-destination",
+      "ToMode": 1,
+      "ToGroupId": "",
+      "ToChannel": 6,
+      "ToSlot": -1,
+      "ToPin": 0
+    },
+    {
+      "From": "endpoint-source:1:7",
+      "To": "node-input:0:1",
+      "Kind": "endpoint-to-node",
+      "FromKind": "endpoint-source",
+      "FromMode": 1,
+      "FromGroupId": "",
+      "FromChannel": 7,
+      "FromSlot": -1,
+      "FromPin": 1,
+      "ToKind": "node-input",
+      "ToMode": 1,
+      "ToGroupId": "",
+      "ToChannel": -1,
+      "ToSlot": 0,
+      "ToPin": 1
+    },
+    {
+      "From": "node-output:0:1",
+      "To": "endpoint-destination:1:7",
+      "Kind": "node-to-endpoint",
+      "FromKind": "node-output",
+      "FromMode": 1,
+      "FromGroupId": "",
+      "FromChannel": -1,
+      "FromSlot": 0,
+      "FromPin": 1,
+      "ToKind": "endpoint-destination",
+      "ToMode": 1,
+      "ToGroupId": "",
+      "ToChannel": 7,
+      "ToSlot": -1,
+      "ToPin": 1
+    }
+  ],
+  "EndpointCanvasYOffsets": {},
+  "EndpointRouteHues": {},
+  "EditionWorkspaces": {
+    "Potato": {
+      "SelectedMode": 1,
+      "SelectedEndpointName": null,
+      "SelectedInputEndpointName": null,
+      "SelectedOutputEndpointName": null,
+      "InsertAsioAutoStart": false,
+      "InsertAsioEndpointKeys": [],
+      "InactiveAdvancedGraph": null,
+      "Endpoints": [],
+      "PluginNodes": [],
+      "PluginGroups": [],
+      "CanvasConnections": [],
+      "EndpointCanvasYOffsets": {},
+      "EndpointRouteHues": {}
+    }
+  }
+}
